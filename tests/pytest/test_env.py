@@ -407,6 +407,12 @@ def test_env_cocotb_resolve_preview() -> None:
     with pytest.raises(ValueError):
         LogicArray("01U").resolve("weak")
 
+    # like Logic.resolve("error"): only values that are already 0/1
+    assert LogicArray("0101").resolve("error") == LogicArray("0101")
+    for inp in ("01L", "01X"):
+        with pytest.raises(ValueError):
+            LogicArray(inp).resolve("error")
+
     disable(Feature.STRICT_RESOLVE)
 
 

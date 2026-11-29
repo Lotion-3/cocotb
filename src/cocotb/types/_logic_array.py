@@ -994,12 +994,14 @@ class LogicArray(AbstractMutableArray[Logic]):
             ValueError: Invalid *resolver* value.
             TypeError: Unsupported *value* type.
         """
+        resolved = get_str_resolver(resolver)(str(self))
         # TODO Returning BitArray won't require this check
-        if is_enabled(Feature.STRICT_RESOLVE):
-            if not self.is_resolvable and resolver == "weak" or resolver == "error":
-                raise ValueError
+        if is_enabled(Feature.STRICT_RESOLVE) and not set(resolved) <= {"0", "1"}:
+            raise ValueError(
+                f"{self!r} does not resolve to only 0 and 1 with resolver {resolver!r}"
+            )
 
-        return LogicArray(get_str_resolver(resolver)(str(self)), self.range)
+        return LogicArray(resolved, self.range)
 
     def __copy__(self) -> LogicArray:
         raise NotImplementedError("`copy.copy` on LogicArray is not supported")
